@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高等数学（第七章）常微分方程交互可视化实验平台</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-left">
+      <span class="brand-badge">第七章 · 常微分方程</span>
+      <div class="header-titles">
+        <h1>常微分方程方向场、生理建模与阻尼振动交互实验平台</h1>
+        <p class="subtitle">方向场解族 · 药代动力学衰减 · 康复恢复渐近平台 · 假肢减震阻尼振动</p>
+      </div>
+    </div>
+    <nav class="tab-nav" id="mainTabs">
+      <button class="tab-btn active" data-tab="slope">一、方向场与解族</button>
+      <button class="tab-btn" data-tab="sep">二、可分离变量</button>
+      <button class="tab-btn" data-tab="linear">三、一阶线性建模</button>
+      <button class="tab-btn" data-tab="ode2">四、二阶阻尼振动</button>
+    </nav>
+    <div class="header-actions">
+      <button class="btn btn-accent" id="btnAutoDemo">▶ 自动演示</button>
+      <button class="btn btn-ghost" id="btnReset">重置</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <!-- TAB 1: SLOPE FIELD -->
+      <div id="ctrl-slope" class="ctrl-group">
+        <section class="card">
+          <div class="card-title">1. 一阶微分方程典型案例</div>
+          <div class="preset-grid" id="slopePresets"></div>
+        </section>
+        <section class="card">
+          <div class="card-title">2. 方程 y' = f(x, y) 与初值点</div>
+          <label class="field-label">微分方程右端 f(x, y)</label>
+          <div class="expr-row">
+            <span class="expr-prefix">y'=</span>
+            <input type="text" id="slExpr" class="text-input" value="0.5*y*(1-y/4)" />
+            <button class="btn btn-primary btn-sm" id="slApply">应用</button>
+          </div>
+          <div class="error-msg hidden" id="slErr"></div>
+
+          <div class="slider-block mt-8">
+            <div class="slider-head"><span>初值横坐标 x₀（可画布拖拽）</span><span class="mono-val" id="slX0Val">0.00</span></div>
+            <input type="range" id="slX0Slider" min="-4" max="6" step="0.1" value="0" />
+          </div>
+          <div class="slider-block mt-6">
+            <div class="slider-head"><span>初值纵坐标 y₀（可画布拖拽）</span><span class="mono-val highlight" id="slY0Val">0.80</span></div>
+            <input type="range" id="slY0Slider" min="-3" max="5" step="0.1" value="0.8" />
+          </div>
+
+          <div class="btn-row mt-8">
+            <button class="btn btn-primary" id="slAddCurve" style="flex:1;justify-content:center;">+ 叠加特解曲线</button>
+            <button class="btn btn-outline" id="slClearCurves">清空</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 2: SEPARABLE -->
+      <div id="ctrl-sep" class="ctrl-group hidden">
+        <section class="card">
+          <div class="card-title">1. 药代动力学 / 生理增长衰减模型</div>
+          <div class="preset-grid" id="sepPresets"></div>
+        </section>
+        <section class="card">
+          <div class="card-title">2. 速率常数 k 与初值 y₀</div>
+          <div class="slider-block">
+            <div class="slider-head"><span>速率常数 k（负为衰减，正为增长）</span><span class="mono-val highlight" id="sepKVal">-0.35</span></div>
+            <input type="range" id="sepKSlider" min="-1.2" max="1.0" step="0.05" value="-0.35" />
+          </div>
+          <div class="slider-block mt-6">
+            <div class="slider-head"><span>初始状态 y(0) = y₀</span><span class="mono-val" id="sepY0Val">100</span></div>
+            <input type="range" id="sepY0Slider" min="10" max="200" step="5" value="100" />
+          </div>
+          <div class="step-box mt-8" id="sepSteps"></div>
+        </section>
+      </div>
+
+      <!-- TAB 3: FIRST-ORDER LINEAR -->
+      <div id="ctrl-linear" class="ctrl-group hidden">
+        <section class="card">
+          <div class="card-title">1. 生理平衡 / 康复恢复模型</div>
+          <div class="preset-grid" id="linPresets"></div>
+        </section>
+        <section class="card">
+          <div class="card-title">2. 渐近平台与恢复速率参数</div>
+          <div id="linParamBox">
+            <div class="slider-block">
+              <div class="slider-head"><span>渐近平台值 A</span><span class="mono-val highlight" id="linAVal">120</span></div>
+              <input type="range" id="linASlider" min="20" max="180" step="2" value="120" />
+            </div>
+            <div class="slider-block mt-6">
+              <div class="slider-head"><span>速率常数 k</span><span class="mono-val" id="linKVal">0.35</span></div>
+              <input type="range" id="linKSlider" min="0.08" max="1.2" step="0.02" value="0.35" />
+            </div>
+            <div class="slider-block mt-6">
+              <div class="slider-head"><span>初始值 y(0)</span><span class="mono-val" id="linY0Val">30</span></div>
+              <input type="range" id="linY0Slider" min="0" max="160" step="2" value="30" />
+            </div>
+            <div class="slider-block mt-6">
+              <div class="slider-head"><span>目标达成比例 (%)</span><span class="mono-val" id="linPctVal">90%</span></div>
+              <input type="range" id="linPctSlider" min="50" max="98" step="2" value="90" />
+            </div>
+          </div>
+          <div id="linCustomBox" class="hidden">
+            <label class="field-label">自定义 y' + P(x)y = Q(x)</label>
+            <div class="expr-row"><span class="expr-prefix">P(x)=</span><input type="text" id="linP" class="text-input" value="0.5" /></div>
+            <div class="expr-row mt-6"><span class="expr-prefix">Q(x)=</span><input type="text" id="linQ" class="text-input" value="2+sin(x)" /><button class="btn btn-primary btn-sm" id="linApply">应用</button></div>
+            <div class="error-msg hidden" id="linErr"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 4: SECOND-ORDER DAMPED -->
+      <div id="ctrl-ode2" class="ctrl-group hidden">
+        <section class="card">
+          <div class="card-title">1. 生物力学阻尼振动案例</div>
+          <div class="preset-grid" id="ode2Presets"></div>
+        </section>
+        <section class="card">
+          <div class="card-title">2. 方程系数 m·y'' + c·y' + k·y = 0</div>
+          <div class="slider-block">
+            <div class="slider-head"><span>质量 m (kg)</span><span class="mono-val" id="o2MVal">1.0</span></div>
+            <input type="range" id="o2MSlider" min="0.4" max="4.0" step="0.1" value="1.0" />
+          </div>
+          <div class="slider-block mt-6">
+            <div class="slider-head"><span>阻尼系数 c（拖动观察三种形态过渡）</span><span class="mono-val highlight" id="o2CVal">0.80</span></div>
+            <input type="range" id="o2CSlider" min="0" max="10" step="0.1" value="0.8" />
+          </div>
+          <div class="slider-block mt-6">
+            <div class="slider-head"><span>刚度系数 k (N/m)</span><span class="mono-val" id="o2KVal">4.0</span></div>
+            <input type="range" id="o2KSlider" min="0.5" max="16" step="0.5" value="4.0" />
+          </div>
+          <div class="quick-row mt-8">
+            <button class="chip" id="btnSetUnder">欠阻尼</button>
+            <button class="chip" id="btnSetCrit">临界阻尼</button>
+            <button class="chip" id="btnSetOver">过阻尼</button>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Center Stage -->
+    <section class="stage">
+      <div class="canvas-card full-canvas-card">
+        <div class="canvas-bar">
+          <span class="canvas-title" id="mainCanvasTitle">一阶微分方程方向场（斜率场）与积分曲线族</span>
+          <span class="hint-text" id="mainCanvasHint">提示：可在画布上直接拖拽红色初值点 (x₀, y₀)</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="mainCanvas"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Right Inspector -->
+    <aside class="inspector">
+      <!-- TAB 1 INFO -->
+      <div id="info-slope" class="info-group">
+        <section class="card">
+          <div class="card-title">解族与特解数值面板</div>
+          <div class="kpi-grid">
+            <div class="kpi-box kpi-primary">
+              <div class="kpi-label">当前初值 (x₀, y₀)</div>
+              <div class="kpi-value" id="slInitDisp">(0.0, 0.8)</div>
+            </div>
+            <div class="kpi-box kpi-rose">
+              <div class="kpi-label">该点斜率 y'(x₀)</div>
+              <div class="kpi-value" id="slSlopeDisp">0.320</div>
+            </div>
+          </div>
+          <div class="formula-box mt-8" id="slGenFormula">通解：y = 4 / (1 + C·e^(-0.5x))</div>
+          <div class="verify-banner mt-8" id="slPartFormula">特解：过 (0.00, 0.80) 的唯一积分曲线</div>
+        </section>
+        <section class="card">
+          <div class="card-title">生物医学演化背景</div>
+          <div class="bio-box" id="slBio"></div>
+        </section>
+      </div>
+
+      <!-- TAB 2 INFO -->
+      <div id="info-sep" class="info-group hidden">
+        <section class="card">
+          <div class="card-title">药代动力学 / 增长关键指标</div>
+          <div class="kpi-grid">
+            <div class="kpi-box kpi-primary">
+              <div class="kpi-label" id="sepTimeLabel">半衰期 T₁/₂</div>
+              <div class="kpi-value" id="sepTimeVal">1.98 h</div>
+            </div>
+            <div class="kpi-box kpi-amber">
+              <div class="kpi-label">演化类型</div>
+              <div class="kpi-value" id="sepTypeVal">指数衰减</div>
+            </div>
+          </div>
+          <div class="formula-box mt-8" id="sepGenFormula">通解：y(t) = C · e^(-0.35t)</div>
+          <div class="verify-banner mt-8" id="sepPartFormula">特解：y(t) = 100 · e^(-0.35t)</div>
+        </section>
+        <section class="card">
+          <div class="card-title">专业背景解读</div>
+          <div class="bio-box" id="sepBio"></div>
+        </section>
+      </div>
+
+      <!-- TAB 3 INFO -->
+      <div id="info-linear" class="info-group hidden">
+        <section class="card">
+          <div class="card-title">渐近平衡与达标时间</div>
+          <div class="kpi-grid">
+            <div class="kpi-box kpi-primary">
+              <div class="kpi-label">渐近平台值 A</div>
+              <div class="kpi-value" id="linAsympDisp">120.0</div>
+            </div>
+            <div class="kpi-box kpi-rose">
+              <div class="kpi-label" id="linReachLabel">达 90% 所需时间</div>
+              <div class="kpi-value" id="linReachVal">6.58</div>
+            </div>
+          </div>
+          <div class="formula-box mt-8" id="linFormula">y(t) = 120 + (30 − 120)e^(-0.35t)</div>
+          <div class="verify-banner mt-8" id="linNote">积分因子 μ(t) = e^(kt)，当 t→∞ 时曲线单调趋近渐近平台 A。</div>
+        </section>
+        <section class="card">
+          <div class="card-title">康复与临床背景</div>
+          <div class="bio-box" id="linBio"></div>
+        </section>
+      </div>
+
+      <!-- TAB 4 INFO -->
+      <div id="info-ode2" class="info-group hidden">
+        <section class="card">
+          <div class="card-title">特征方程与阻尼形态判定</div>
+          <div class="regime-badge" id="o2RegimeBadge">欠阻尼振动（Underdamped）</div>
+          <div class="kpi-grid mt-8">
+            <div class="kpi-box kpi-primary">
+              <div class="kpi-label">判别式 Δ = c²−4mk</div>
+              <div class="kpi-value" id="o2DeltaVal">-15.36</div>
+            </div>
+            <div class="kpi-box kpi-amber">
+              <div class="kpi-label">阻尼比 ζ = c/(2√mk)</div>
+              <div class="kpi-value" id="o2ZetaVal">0.200</div>
+            </div>
+          </div>
+          <div class="formula-box mt-8" id="o2Roots">特征根：r = -0.40 ± 1.96i</div>
+          <div class="verify-banner mt-8" id="o2SolFormula">通解：y = e^(-0.4t)(C₁cos 1.96t + C₂sin 1.96t)</div>
+        </section>
+        <section class="card">
+          <div class="card-title">生物力学减震意义</div>
+          <div class="bio-box" id="o2Bio"></div>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <script src="math-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
